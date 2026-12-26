@@ -1,39 +1,41 @@
-<!DOCTYPEDOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<title>AI Assistant</title>
-<style>
-  body { font-family: sans-serif; padding: 20px; }
-  #input { width: 300px; padding: 10px; }
-  #button { padding: 10px; }
-  #output { margin-top: 20px; white-space: pre-wrap; }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Assistant</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        #input { width: 300px; padding: 10px; }
+        #button { padding: 10px; }
+        #output { margin-top: 20px; white-space: pre-wrap; }
+    </style>
 </head>
 <body>
+    <input type="text" id="prompt" placeholder="Type your message...">
+    <button id="button">Send</button>
 
-<input id="prompt" placeholder="Type your message...">
-<button id="button" onclick="sendMessage()">Send</button>
-<div id="output"></div>
+    <div id="output"></div>
 
-<script>
-async function sendMessage() {
-  const prompt = document.getElementById('prompt').value;
-  const output = document.getElementById('output');
-  output.innerText = 'Sending...';
+    <script>
+        document.getElementById('button').addEventListener('click', async () => {
+            const prompt = document.getElementById('prompt').value;
+            const output = document.getElementById('output');
+            output.innerText = 'Sending...';
 
-  try {
-    const response = await fetch('https://llm-layer-d103.onrender.com/', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ prompt: prompt })
-    });
-    const data = await response.json();
-    output.innerText = JSON.stringify(data, null, 2);
-  } catch (error) {
-    output.innerText = 'Error connecting to server.';
-  }
-}
-</script>
+            try {
+                const response = await fetch('https://llm-layer-d103.onrender.com/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prompt: prompt })
+                });
 
+                const data = await response.json();
+                output.innerText = JSON.stringify(data, null, 2);
+            } catch (error) {
+                output.innerText = 'Error connecting to server.';
+            }
+        });
+    </script>
 </body>
 </html>
+
