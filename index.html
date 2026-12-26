@@ -57,7 +57,7 @@
             display: flex;
             justify-content: flex-start;
             align-items: center;
-            padding: 16px 20px;
+            padding: 14px 20px;
             z-index: 10;
             flex-shrink: 0;
         }
@@ -73,7 +73,6 @@
             align-items: center;
             justify-content: center;
         }
-
         .icon-btn:hover { background-color: var(--border-color); }
 
         /* Draggable Floating Robot */
@@ -88,29 +87,26 @@
             touch-action: none;
             user-select: none;
             filter: drop-shadow(0 8px 18px var(--shadow-color));
-            transition: opacity 0.2s ease;
+            transition: opacity 0.2s ease, left 0.2s ease, top 0.2s ease;
         }
-
-        .floating-robot.dragging { cursor: grabbing; }
+        .floating-robot.dragging { cursor: grabbing; transition: opacity 0.2s ease; }
         .floating-robot.hidden { opacity: 0; pointer-events: none; }
 
         .robot-svg {
             width: 100%;
             height: 100%;
+            overflow: visible;
             animation: float 3.2s ease-in-out infinite;
         }
-
         @keyframes float {
             0%, 100% { transform: translateY(0); }
             50% { transform: translateY(-6px); }
         }
-
         .robot-svg.excited { animation: bounce 0.6s ease-in-out infinite; }
         @keyframes bounce {
             0%, 100% { transform: translateY(0) scale(1); }
             50% { transform: translateY(-8px) scale(1.05); }
         }
-
         .robot-svg.thinking, .robot-svg.listening { animation: tilt 1.6s ease-in-out infinite; }
         @keyframes tilt {
             0%, 100% { transform: rotate(-4deg); }
@@ -119,10 +115,8 @@
 
         [data-robot-shell] { display: none; }
         [data-robot-shell].active { display: block; }
-        [data-robot-face] { display: none; }
-        [data-robot-face].active { display: block; }
 
-        /* Views */
+        /* Main Views */
         .views-container {
             flex: 1;
             overflow-y: auto;
@@ -130,8 +124,15 @@
             flex-direction: column;
             padding: 0 20px;
         }
-
-        .view { display: none; flex-direction: column; flex: 1; width: 100%; max-width: 600px; margin: 0 auto; }
+        .view {
+            display: none;
+            flex-direction: column;
+            flex: 1;
+            width: 100%;
+            max-width: 640px;
+            margin: 0 auto;
+            padding-bottom: 16px;
+        }
         .view.active { display: flex; }
 
         .welcome-section {
@@ -143,13 +144,11 @@
             text-align: center;
             padding: 20px 0;
         }
-
         .welcome-section h1 { font-size: 1.55rem; font-weight: 500; margin-bottom: 8px; }
         .welcome-section p { color: var(--text-secondary); font-size: 0.98rem; }
         .divider { width: 100%; max-width: 460px; height: 1px; background-color: var(--border-color); margin: 24px 0 20px; }
 
         .suggestions { width: 100%; max-width: 460px; display: flex; flex-direction: column; gap: 12px; }
-
         .chip {
             background-color: var(--surface-color);
             color: var(--text-primary);
@@ -163,83 +162,152 @@
             align-items: center;
             gap: 12px;
         }
-
         .chip:hover { border-color: var(--accent-primary); }
+        .memory-chip { border-color: rgba(77, 232, 255, 0.35); }
 
         .chat-stream { display: none; flex-direction: column; gap: 12px; padding: 10px 0 20px; }
         .chat-stream.active { display: flex; }
-
-        .msg { max-width: 82%; padding: 12px 16px; border-radius: 18px; font-size: 0.95rem; line-height: 1.45; }
+        .msg { max-width: 82%; padding: 12px 16px; border-radius: 18px; font-size: 0.95rem; line-height: 1.45; word-wrap: break-word; }
         .msg.user { align-self: flex-end; background-color: var(--user-bubble); border: 1px solid var(--border-color); }
         .msg.ai { align-self: flex-start; background-color: var(--ai-bubble); border: 1px solid var(--border-color); }
 
-        .view-header { padding: 12px 0 16px; border-bottom: 1px solid var(--border-color); margin-bottom: 16px; }
+        .view-header {
+            padding: 12px 0 14px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
         .view-header h2 { font-size: 1.35rem; font-weight: 600; }
+        .badge {
+            font-size: 0.72rem;
+            padding: 4px 10px;
+            border-radius: 99px;
+            background-color: var(--surface-elevated);
+            color: var(--accent-primary);
+            border: 1px solid var(--border-color);
+        }
 
+        .section-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            margin: 14px 0 8px;
+        }
+
+        /* Robot Picker */
         .robot-picker {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
             gap: 10px;
-            margin-bottom: 16px;
+            margin-bottom: 8px;
         }
-
         .robot-option {
             background-color: var(--surface-color);
             border: 2px solid var(--border-color);
             border-radius: 14px;
-            padding: 8px;
+            padding: 8px 4px;
             cursor: pointer;
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 4px;
+            gap: 6px;
             color: var(--text-secondary);
             font-size: 0.72rem;
         }
-
         .robot-option.active {
             border-color: var(--accent-primary);
             color: var(--text-primary);
             background-color: var(--surface-elevated);
         }
+        .robot-option svg { width: 46px; height: 46px; }
 
-        .robot-option svg { width: 48px; height: 48px; }
+        /* Emotion Preview Strip */
+        .emotion-strip {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 6px;
+            margin-bottom: 8px;
+        }
+        .emotion-pill {
+            flex-shrink: 0;
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 8px 12px;
+            border-radius: 12px;
+            font-size: 0.78rem;
+            cursor: pointer;
+        }
+        .emotion-pill:hover, .emotion-pill.active {
+            border-color: var(--accent-primary);
+            background-color: var(--surface-elevated);
+        }
 
-        .history-list { display: flex; flex-direction: column; gap: 12px; }
+        /* History & Reminders */
+        .history-list { display: flex; flex-direction: column; gap: 10px; }
         .history-item {
             background-color: var(--surface-color);
             border: 1px solid var(--border-color);
             border-radius: 14px;
-            padding: 14px 16px;
+            padding: 13px 16px;
             cursor: pointer;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 10px;
         }
-        .history-item .title { font-size: 0.95rem; font-weight: 500; margin-bottom: 4px; }
-        .history-item .meta { font-size: 0.78rem; color: var(--text-secondary); }
-        .empty-state { color: var(--text-secondary); text-align: center; padding: 40px 20px; }
+        .history-item .title { font-size: 0.94rem; font-weight: 500; margin-bottom: 3px; }
+        .history-item .meta { font-size: 0.76rem; color: var(--text-secondary); }
+        .empty-state { color: var(--text-secondary); text-align: center; padding: 24px 16px; font-size: 0.9rem; }
 
+        .reminder-actions { display: flex; gap: 6px; flex-shrink: 0; }
+        .mini-btn {
+            background-color: var(--surface-elevated);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            cursor: pointer;
+        }
+        .mini-btn.danger { color: var(--accent-secondary); border-color: rgba(255, 77, 109, 0.35); }
+
+        /* Settings Cards */
         .settings-card {
             background-color: var(--surface-color);
             border: 1px solid var(--border-color);
             border-radius: 16px;
             overflow: hidden;
-            margin-bottom: 16px;
+            margin-bottom: 12px;
         }
-
         .setting-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 16px 18px;
+            gap: 12px;
+            padding: 14px 16px;
             border-bottom: 1px solid var(--border-color);
         }
         .setting-row:last-child { border-bottom: none; }
-        .setting-info .label { font-size: 0.96rem; font-weight: 500; margin-bottom: 2px; }
-        .setting-info .desc { font-size: 0.8rem; color: var(--text-secondary); }
+        .setting-info .label { font-size: 0.93rem; font-weight: 500; margin-bottom: 2px; }
+        .setting-info .desc { font-size: 0.76rem; color: var(--text-secondary); }
 
-        .switch { position: relative; display: inline-block; width: 48px; height: 26px; }
+        select.setting-select {
+            background-color: var(--surface-elevated);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 7px 10px;
+            font-size: 0.82rem;
+            outline: none;
+        }
+
+        .switch { position: relative; display: inline-block; width: 46px; height: 26px; flex-shrink: 0; }
         .switch input { opacity: 0; width: 0; height: 0; }
         .slider {
             position: absolute; cursor: pointer; inset: 0;
@@ -251,16 +319,33 @@
             background-color: var(--text-secondary); border-radius: 50%; transition: 0.25s;
         }
         input:checked + .slider { background-color: var(--accent-primary); border-color: var(--accent-primary); }
-        input:checked + .slider:before { transform: translateX(22px); background-color: #0b1219; }
+        input:checked + .slider:before { transform: translateX(20px); background-color: #0b1219; }
 
+        .action-btn {
+            background-color: var(--surface-elevated);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            white-space: nowrap;
+        }
         .danger-btn {
-            background: none; border: 1px solid rgba(255, 77, 109, 0.4);
-            color: var(--accent-secondary); padding: 10px 16px; border-radius: 10px; cursor: pointer;
+            background: none;
+            border: 1px solid rgba(255, 77, 109, 0.45);
+            color: var(--accent-secondary);
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            white-space: nowrap;
         }
 
-        .input-section { padding: 12px 20px 10px; display: flex; justify-content: center; flex-shrink: 0; }
+        /* Input Bar */
+        .input-section { padding: 10px 20px 8px; display: flex; justify-content: center; flex-shrink: 0; }
         .input-bar {
-            width: 100%; max-width: 600px; background-color: var(--surface-color);
+            width: 100%; max-width: 640px; background-color: var(--surface-color);
             border: 1px solid var(--border-color); border-radius: 28px;
             padding: 6px 12px; display: flex; align-items: center; gap: 6px;
         }
@@ -271,6 +356,7 @@
         .input-bar input::placeholder { color: var(--text-secondary); }
         .mic-btn.active { color: var(--accent-secondary); }
 
+        /* Bottom Nav */
         nav {
             display: flex; justify-content: space-around; align-items: center;
             padding: 10px 16px max(12px, env(safe-area-inset-bottom));
@@ -293,7 +379,7 @@
         </button>
     </header>
 
-    <!-- Draggable Floating Robot (4 shells + shared 30-emotion face layer) -->
+    <!-- Draggable Floating Robot (4 shells + shared 30-emotion face layer with inline happy fallback) -->
     <div id="floatingRobot" class="floating-robot" role="button" aria-label="AI Robot Assistant">
         <svg id="robotSvg" class="robot-svg" viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
             <!-- Shell 1: Amber Beacon -->
@@ -337,21 +423,25 @@
                 <path d="M48,56 Q110,44 172,56 L172,164 Q110,178 48,164 Z" fill="#c7e838" stroke="#18181b" stroke-width="5"/>
             </g>
 
-            <!-- Shared Face Screen (30 Emotions) -->
+            <!-- Shared Face Screen with inline happy face so it is never blank on first paint -->
             <g id="faceScreen">
                 <rect x="64" y="66" width="92" height="92" rx="10" fill="#ffffff" stroke="#18181b" stroke-width="3.5"/>
-                <g id="emotionLayer"></g>
+                <g id="emotionLayer">
+                    <circle cx="90" cy="100" r="9" fill="#18181b"/>
+                    <circle cx="130" cy="100" r="9" fill="#18181b"/>
+                    <path d="M90,126 Q110,142 130,126" stroke="#18181b" stroke-width="5" fill="none" stroke-linecap="round"/>
+                </g>
             </g>
         </svg>
     </div>
-
     <div class="views-container">
+        <!-- HOME -->
         <section id="view-home" class="view active">
             <div class="welcome-section" id="welcomeSection">
                 <h1>Good morning 👋</h1>
                 <p>What are we tackling today?</p>
                 <div class="divider"></div>
-                <div class="suggestions">
+                <div class="suggestions" id="suggestionsBox">
                     <button class="chip" data-text="Follow up on Alex's email"><span>✉️</span><span>Follow up on Alex's email</span></button>
                     <button class="chip" data-text="Update my slides for Tuesday's pitch"><span>📊</span><span>Update my slides for Tuesday's pitch</span></button>
                     <button class="chip" data-text="Sort out Thursday's school pickup"><span>📅</span><span>Sort out Thursday's school pickup</span></button>
@@ -359,16 +449,33 @@
             </div>
             <div class="chat-stream" id="chatStream"></div>
         </section>
-                <section id="view-history" class="view">
-            <div class="view-header"><h2>History</h2></div>
+
+        <!-- HISTORY & REMINDERS -->
+        <section id="view-history" class="view">
+            <div class="view-header">
+                <h2>History &amp; Memory</h2>
+                <span class="badge" id="reminderCountBadge">0 reminders</span>
+            </div>
+
+            <div class="section-label">Saved Reminders</div>
+            <div id="remindersList" class="history-list">
+                <div class="empty-state">No reminders yet. Say or type "remind me to..."</div>
+            </div>
+
+            <div class="section-label">Conversations</div>
             <div id="historyList" class="history-list">
                 <div class="empty-state">No conversations yet. Start chatting on Home.</div>
             </div>
         </section>
 
+        <!-- SETTINGS -->
         <section id="view-settings" class="view">
-            <div class="view-header"><h2>Settings</h2></div>
+            <div class="view-header">
+                <h2>Settings</h2>
+                <span class="badge" id="backendBadge">Local Ready</span>
+            </div>
 
+            <div class="section-label">Select Your Robot</div>
             <div class="robot-picker" id="robotPicker">
                 <button class="robot-option active" data-model="amber">
                     <svg viewBox="0 0 100 100"><rect x="20" y="22" width="60" height="62" rx="8" fill="#f5b027" stroke="#18181b" stroke-width="5"/></svg>
@@ -388,11 +495,71 @@
                 </button>
             </div>
 
+            <div class="section-label">Robot Emotion Preview</div>
+            <div class="emotion-strip" id="emotionStrip">
+                <button class="emotion-pill active" data-emotion="happy">Happy</button>
+                <button class="emotion-pill" data-emotion="listening">Listening</button>
+                <button class="emotion-pill" data-emotion="thinking">Thinking</button>
+                <button class="emotion-pill" data-emotion="excited">Excited</button>
+                <button class="emotion-pill" data-emotion="love">Love</button>
+                <button class="emotion-pill" data-emotion="confused">Confused</button>
+                <button class="emotion-pill" data-emotion="cool">Cool</button>
+                <button class="emotion-pill" data-emotion="sleepy">Sleepy</button>
+            </div>
+
+            <div class="section-label">Voice &amp; Dictation</div>
+            <div class="settings-card">
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <div class="label">Voice "type ..." Command</div>
+                        <div class="desc">Stream dictated speech directly into the input box</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="voiceTypeToggle" checked><span class="slider"></span></label>
+                </div>
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <div class="label">Dictation Language</div>
+                        <div class="desc">Choose speech recognition accent/language</div>
+                    </div>
+                    <select id="voiceLangSelect" class="setting-select">
+                        <option value="en-IN">English (IN)</option>
+                        <option value="hi-IN">Hindi (IN)</option>
+                        <option value="en-US">English (US)</option>
+                    </select>
+                </div>
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <div class="label">Clean Filler Words</div>
+                        <div class="desc">Strip "um", "uh", and "like" from dictation</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="cleanFillerToggle" checked><span class="slider"></span></label>
+                </div>
+            </div>
+
+            <div class="section-label">Memory &amp; Reminders</div>
+            <div class="settings-card">
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <div class="label">Robot Context Memory</div>
+                        <div class="desc">Detect and save "remind me to..." items</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="memoryToggle" checked><span class="slider"></span></label>
+                </div>
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <div class="label">Proactive Home Chips</div>
+                        <div class="desc">Show active reminders on the Home screen</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="proactiveToggle" checked><span class="slider"></span></label>
+                </div>
+            </div>
+
+            <div class="section-label">Display &amp; Overlay</div>
             <div class="settings-card">
                 <div class="setting-row">
                     <div class="setting-info">
                         <div class="label">Light Mode</div>
-                        <div class="desc">Switch from default dark theme to light</div>
+                        <div class="desc">Switch from dark default to light theme</div>
                     </div>
                     <label class="switch"><input type="checkbox" id="lightModeToggle"><span class="slider"></span></label>
                 </div>
@@ -405,14 +572,29 @@
                 </div>
                 <div class="setting-row">
                     <div class="setting-info">
-                        <div class="label">Reset Robot Position</div>
-                        <div class="desc">Move the robot back to the top-right corner</div>
+                        <div class="label">Edge Snapping</div>
+                        <div class="desc">Snap robot softly to left/right edge on release</div>
                     </div>
-                    <button class="chip" id="resetRobotBtn" style="padding: 8px 14px; font-size: 0.82rem;">Reset</button>
+                    <label class="switch"><input type="checkbox" id="snapToggle" checked><span class="slider"></span></label>
+                </div>
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <div class="label">Reset Robot Position</div>
+                        <div class="desc">Return robot to top-right corner</div>
+                    </div>
+                    <button class="action-btn" id="resetRobotBtn">Reset</button>
                 </div>
             </div>
 
+            <div class="section-label">Data &amp; Backend</div>
             <div class="settings-card">
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <div class="label">Backup &amp; Export Memory</div>
+                        <div class="desc">Download chats and reminders as JSON</div>
+                    </div>
+                    <button class="action-btn" id="exportDataBtn">Export</button>
+                </div>
                 <div class="setting-row">
                     <div class="setting-info">
                         <div class="label">Clear Chat History</div>
@@ -446,10 +628,15 @@
         <button class="nav-item" data-view="history"><span>History</span></button>
         <button class="nav-item" data-view="settings"><span>Settings</span></button>
     </nav>
-
+    
     <script>
+        // Optional backend endpoint (POST { messages } -> { reply, emotion })
+        const BACKEND_URL = '';
+
         const EMOTION_SVGS = {
             happy: '<circle cx="90" cy="100" r="9" fill="#18181b"/><circle cx="130" cy="100" r="9" fill="#18181b"/><path d="M90,126 Q110,142 130,126" stroke="#18181b" stroke-width="5" fill="none" stroke-linecap="round"/>',
+            listening: '<circle cx="90" cy="100" r="11" stroke="#0077b6" stroke-width="4" fill="none"/><circle cx="90" cy="100" r="4" fill="#18181b"/><circle cx="130" cy="100" r="11" stroke="#0077b6" stroke-width="4" fill="none"/><circle cx="130" cy="100" r="4" fill="#18181b"/><path d="M96,128 Q110,136 124,128" stroke="#18181b" stroke-width="4" fill="none" stroke-linecap="round"/>',
+            thinking: '<circle cx="88" cy="96" r="8" fill="#18181b"/><circle cx="130" cy="100" r="8" fill="#18181b"/><path d="M90,130 L126,126" stroke="#18181b" stroke-width="4.5" stroke-linecap="round"/><text x="138" y="84" font-size="14" font-weight="bold" fill="#18181b">...</text>',
             sad: '<circle cx="90" cy="102" r="8" fill="#18181b"/><circle cx="130" cy="102" r="8" fill="#18181b"/><path d="M88,136 Q110,120 132,136" stroke="#18181b" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M80,112 Q76,126 82,132" stroke="#2563eb" stroke-width="4" fill="none"/>',
             angry: '<path d="M78,86 L102,98 M142,86 L118,98" stroke="#18181b" stroke-width="5" stroke-linecap="round"/><circle cx="92" cy="104" r="6" fill="#18181b"/><circle cx="128" cy="104" r="6" fill="#18181b"/><polyline points="86,134 98,126 110,136 122,126 134,134" stroke="#18181b" stroke-width="4.5" fill="none"/>',
             surprised: '<circle cx="90" cy="98" r="11" stroke="#18181b" stroke-width="4" fill="none"/><circle cx="90" cy="98" r="4" fill="#18181b"/><circle cx="130" cy="98" r="11" stroke="#18181b" stroke-width="4" fill="none"/><circle cx="130" cy="98" r="4" fill="#18181b"/><ellipse cx="110" cy="132" rx="11" ry="14" fill="#18181b"/>',
@@ -459,8 +646,8 @@
             crying: '<path d="M80,96 L98,104 L80,112 M140,96 L122,104 L140,112" stroke="#18181b" stroke-width="4.5" fill="none"/><path d="M74,114 Q66,134 76,144 M146,114 Q154,134 144,144" stroke="#38bdf8" stroke-width="4.5" fill="none"/><path d="M92,136 Q110,124 128,136" stroke="#18181b" stroke-width="4.5" fill="none"/>',
             scared: '<circle cx="90" cy="98" r="10" stroke="#18181b" stroke-width="4" fill="none"/><circle cx="130" cy="98" r="10" stroke="#18181b" stroke-width="4" fill="none"/><path d="M86,134 Q98,126 110,134 Q122,142 134,134" stroke="#18181b" stroke-width="4" fill="none"/>',
             shocked: '<circle cx="90" cy="96" r="12" stroke="#18181b" stroke-width="4" fill="none"/><circle cx="130" cy="96" r="12" stroke="#18181b" stroke-width="4" fill="none"/><circle cx="110" cy="134" r="13" fill="#18181b"/><text x="84" y="78" font-size="14" font-weight="bold">!!</text><text x="124" y="78" font-size="14" font-weight="bold">!!</text>',
-            confused: '<circle cx="88" cy="102" r="10" stroke="#18181b" stroke-width="4" fill="none"/><circle cx="130" cy="94" r="6" fill="#18181b"/><path d="M88,132 L132,126" stroke="#18181b" stroke-width="4.5"/><text x="142" y="84" font-size="20" font-weight="bold">?</text>',
-            sleepy: '<path d="M80,102 Q90,112 100,102 M120,102 Q130,112 140,102" stroke="#18181b" stroke-width="4.5" fill="none"/><ellipse cx="110" cy="132" rx="8" ry="6" fill="#18181b"/><text x="140" y="82" font-size="15" font-weight="bold" fill="#2563eb">Zzz</text>',
+            confused: '<circle cx="88" cy="102" r="10" stroke="#18181b" stroke-width="4" fill="none"/><circle cx="130" cy="94" r="6" fill="#18181b"/><path d="M88,132 L132,126" stroke="#18181b" stroke-width="4.5"/><text x="140" y="84" font-size="20" font-weight="bold">?</text>',
+            sleepy: '<path d="M80,102 Q90,112 100,102 M120,102 Q130,112 140,102" stroke="#18181b" stroke-width="4.5" fill="none"/><ellipse cx="110" cy="132" rx="8" ry="6" fill="#18181b"/><text x="134" y="82" font-size="14" font-weight="bold" fill="#2563eb">Zzz</text>',
             excited: '<circle cx="90" cy="98" r="10" fill="#18181b"/><circle cx="130" cy="98" r="10" fill="#18181b"/><path d="M86,122 Q110,148 134,122 Z" fill="#18181b"/>',
             bored: '<line x1="80" y1="102" x2="100" y2="102" stroke="#18181b" stroke-width="5"/><line x1="120" y1="102" x2="140" y2="102" stroke="#18181b" stroke-width="5"/><line x1="92" y1="132" x2="128" y2="132" stroke="#18181b" stroke-width="4.5"/>',
             nervous: '<circle cx="90" cy="100" r="8" stroke="#18181b" stroke-width="4" fill="none"/><circle cx="130" cy="100" r="8" stroke="#18181b" stroke-width="4" fill="none"/><path d="M86,132 Q95,126 104,134 Q113,140 122,130 Q130,124 136,134" stroke="#18181b" stroke-width="4" fill="none"/>',
@@ -474,31 +661,57 @@
             sick: '<circle cx="90" cy="100" r="8" fill="#18181b"/><circle cx="130" cy="100" r="8" fill="#18181b"/><path d="M84,134 Q96,126 108,134 Q120,142 134,132" stroke="#15803d" stroke-width="4.5" fill="none"/>',
             shy: '<circle cx="90" cy="102" r="7" fill="#18181b"/><circle cx="130" cy="102" r="7" fill="#18181b"/><circle cx="78" cy="116" r="8" fill="#fb7185"/><circle cx="142" cy="116" r="8" fill="#fb7185"/><path d="M98,130 Q110,136 122,130" stroke="#18181b" stroke-width="4" fill="none"/>',
             determined: '<path d="M76,84 L104,98 M144,84 L116,98" stroke="#18181b" stroke-width="6"/><circle cx="92" cy="104" r="6" fill="#18181b"/><circle cx="128" cy="104" r="6" fill="#18181b"/><line x1="88" y1="134" x2="132" y2="134" stroke="#18181b" stroke-width="5"/>',
-            curious: '<circle cx="88" cy="96" r="9" stroke="#18181b" stroke-width="4" fill="none"/><circle cx="130" cy="100" r="11" stroke="#18181b" stroke-width="4" fill="none"/><circle cx="110" cy="132" r="6" fill="#18181b"/><text x="142" y="80" font-size="18" font-weight="bold">?</text>',
+            curious: '<circle cx="88" cy="96" r="9" stroke="#18181b" stroke-width="4" fill="none"/><circle cx="130" cy="100" r="11" stroke="#18181b" stroke-width="4" fill="none"/><circle cx="110" cy="132" r="6" fill="#18181b"/><text x="140" y="80" font-size="18" font-weight="bold">?</text>',
             frustrated: '<path d="M80,96 L98,104 L80,112 M140,96 L122,104 L140,112" stroke="#18181b" stroke-width="4.5" fill="none"/><rect x="88" y="124" width="44" height="18" rx="4" fill="none" stroke="#18181b" stroke-width="4"/><line x1="88" y1="133" x2="132" y2="133" stroke="#18181b" stroke-width="3"/>',
             relaxed: '<path d="M80,100 Q90,110 100,100 M120,100 Q130,110 140,100" stroke="#18181b" stroke-width="4.5" fill="none"/><path d="M94,128 Q110,138 126,128" stroke="#18181b" stroke-width="4.5" fill="none"/>',
             amazed: '<circle cx="90" cy="98" r="11" fill="#18181b"/><circle cx="130" cy="98" r="11" fill="#18181b"/><ellipse cx="110" cy="134" rx="10" ry="12" fill="#18181b"/>',
             yawn: '<circle cx="90" cy="98" r="8" fill="#18181b"/><circle cx="130" cy="98" r="8" fill="#18181b"/><ellipse cx="110" cy="134" rx="12" ry="14" fill="#18181b"/>'
         };
 
+        const KEYS = {
+            MODEL: 'robot_model',
+            POS: 'robot_pos',
+            PREFS: 'assistant_prefs',
+            HISTORY: 'assistant_history',
+            MEMORY: 'robot_memory_items'
+        };
+
+        const defaultPrefs = {
+            lightMode: false,
+            showRobot: true,
+            edgeSnap: true,
+            voiceType: true,
+            voiceLang: 'en-IN',
+            cleanFillers: true,
+            memoryEnabled: true,
+            proactiveChips: true
+        };
+
+        let prefs = { ...defaultPrefs, ...JSON.parse(localStorage.getItem(KEYS.PREFS) || '{}') };
+        let chatHistory = JSON.parse(localStorage.getItem(KEYS.HISTORY) || '[]');
+        let robotMemory = JSON.parse(localStorage.getItem(KEYS.MEMORY) || '[]');
+        let currentSession = [];
+
         const robotWrap = document.getElementById('floatingRobot');
         const robotSvg = document.getElementById('robotSvg');
         const emotionLayer = document.getElementById('emotionLayer');
         const welcomeSection = document.getElementById('welcomeSection');
+        const suggestionsBox = document.getElementById('suggestionsBox');
         const chatStream = document.getElementById('chatStream');
         const userInput = document.getElementById('userInput');
         const sendBtn = document.getElementById('sendBtn');
         const micBtn = document.getElementById('micBtn');
         const inputSection = document.getElementById('inputSection');
-        const lightModeToggle = document.getElementById('lightModeToggle');
-        const robotToggle = document.getElementById('robotToggle');
-        const resetRobotBtn = document.getElementById('resetRobotBtn');
-        const clearHistoryBtn = document.getElementById('clearHistoryBtn');
         const historyList = document.getElementById('historyList');
+        const remindersList = document.getElementById('remindersList');
+        const reminderCountBadge = document.getElementById('reminderCountBadge');
+        const backendBadge = document.getElementById('backendBadge');
         const menuBtn = document.getElementById('menuBtn');
 
+        function savePrefs() { localStorage.setItem(KEYS.PREFS, JSON.stringify(prefs)); }
+
         function setRobotModel(model) {
-            localStorage.setItem('robot_model', model);
+            localStorage.setItem(KEYS.MODEL, model);
             document.querySelectorAll('[data-robot-shell]').forEach(el => {
                 el.classList.toggle('active', el.dataset.robotShell === model);
             });
@@ -514,6 +727,9 @@
             if (safe === 'excited' || safe === 'amazed' || safe === 'laughing') robotSvg.classList.add('excited');
             if (safe === 'thinking' || safe === 'confused' || safe === 'curious') robotSvg.classList.add('thinking');
             if (safe === 'listening') robotSvg.classList.add('listening');
+            document.querySelectorAll('.emotion-pill').forEach(p => {
+                p.classList.toggle('active', p.dataset.emotion === safe);
+            });
         }
 
         function detectMoodFromText(text) {
@@ -530,8 +746,17 @@
             return 'happy';
         }
 
-        // Draggable Floating Robot
+        // Draggable Floating Robot with Edge Snapping & Saved Coordinates
         let isDragging = false, hasMoved = false, startX = 0, startY = 0, initLeft = 0, initTop = 0;
+
+        function applySavedPosition() {
+            const saved = JSON.parse(localStorage.getItem(KEYS.POS) || 'null');
+            if (saved && typeof saved.left === 'number' && typeof saved.top === 'number') {
+                robotWrap.style.left = `${Math.min(window.innerWidth - 92, Math.max(8, saved.left))}px`;
+                robotWrap.style.top = `${Math.min(window.innerHeight - 92, Math.max(8, saved.top))}px`;
+                robotWrap.style.right = 'auto';
+            }
+        }
 
         robotWrap.addEventListener('pointerdown', (e) => {
             robotWrap.setPointerCapture(e.pointerId);
@@ -547,78 +772,140 @@
             if (Math.abs(dx) > 4 || Math.abs(dy) > 4) hasMoved = true;
             const left = Math.max(8, Math.min(window.innerWidth - robotWrap.offsetWidth - 8, initLeft + dx));
             const top = Math.max(8, Math.min(window.innerHeight - robotWrap.offsetHeight - 8, initTop + dy));
-            robotWrap.style.left = `${left}px`; robotWrap.style.top = `${top}px`; robotWrap.style.right = 'auto';
+            robotWrap.style.left = `${left}px`;
+            robotWrap.style.top = `${top}px`;
+            robotWrap.style.right = 'auto';
         });
 
         const endDrag = () => {
             if (!isDragging) return;
             isDragging = false;
             robotWrap.classList.remove('dragging');
-            if (!hasMoved) toggleVoiceMode();
+            if (!hasMoved) {
+                toggleVoiceMode();
+                return;
+            }
+            const rect = robotWrap.getBoundingClientRect();
+            let finalLeft = rect.left;
+            if (prefs.edgeSnap) {
+                const mid = rect.left + rect.width / 2;
+                finalLeft = mid < window.innerWidth / 2 ? 12 : window.innerWidth - rect.width - 12;
+                robotWrap.style.left = `${finalLeft}px`;
+            }
+            localStorage.setItem(KEYS.POS, JSON.stringify({ left: Math.round(finalLeft), top: Math.round(rect.top) }));
         };
         robotWrap.addEventListener('pointerup', endDrag);
         robotWrap.addEventListener('pointercancel', endDrag);
 
-        resetRobotBtn.addEventListener('click', () => {
-            robotWrap.style.left = 'auto'; robotWrap.style.top = '14px'; robotWrap.style.right = '18px';
+        document.getElementById('resetRobotBtn').addEventListener('click', () => {
+            localStorage.removeItem(KEYS.POS);
+            robotWrap.style.left = 'auto';
+            robotWrap.style.top = '14px';
+            robotWrap.style.right = '18px';
             setRobotEmotion('happy');
         });
 
-        // Voice Mode with "type ..." command
+        // Typing Emotion Reaction (6A)
+        let typingTimer = null;
+        userInput.addEventListener('input', () => {
+            if (isListening) return;
+            setRobotEmotion('thinking');
+            clearTimeout(typingTimer);
+            typingTimer = setTimeout(() => {
+                if (!isListening && document.activeElement === userInput && userInput.value.trim()) {
+                    setRobotEmotion(detectMoodFromText(userInput.value));
+                } else if (!isListening) {
+                    setRobotEmotion('happy');
+                }
+            }, 900);
+        });
+
+        // Voice Dictation with "type ..." command (manual send review - 7A)
         const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
         let recognition = null, isListening = false;
 
+        function cleanDictation(text) {
+            let out = text.trim();
+            if (prefs.cleanFillers) {
+                out = out.replace(/\b(um|uh|er|ah)\b[,\s]*/gi, '').replace(/\s{2,}/g, ' ').trim();
+            }
+            return out;
+        }
+
         function toggleVoiceMode() {
             if (!SpeechRec) {
-                userInput.placeholder = 'Voice typing not supported here';
+                userInput.placeholder = 'Voice typing unsupported here';
                 setRobotEmotion('confused');
                 return;
             }
             if (isListening) {
-                isListening = false; micBtn.classList.remove('active');
+                isListening = false;
+                micBtn.classList.remove('active');
                 if (recognition) recognition.stop();
-                setRobotEmotion('happy'); userInput.placeholder = 'Ask anything';
+                setRobotEmotion('happy');
+                userInput.placeholder = 'Ask anything';
                 return;
             }
-            isListening = true; micBtn.classList.add('active');
-            setRobotEmotion('listening'); userInput.placeholder = 'Listening... say "type ..."';
+            isListening = true;
+            micBtn.classList.add('active');
+            setRobotEmotion('listening');
+            userInput.placeholder = prefs.voiceType ? 'Listening... say "type ..."' : 'Listening...';
             recognition = new SpeechRec();
-            recognition.continuous = true; recognition.interimResults = true;
+            recognition.continuous = true;
+            recognition.interimResults = true;
+            recognition.lang = prefs.voiceLang || 'en-IN';
             recognition.onresult = (event) => {
-                const transcript = Array.from(event.results).map(r => r[0].transcript).join('').trim();
-                const typeMatch = transcript.match(/^type\s+(.+)/i);
+                const raw = Array.from(event.results).map(r => r[0].transcript).join('').trim();
+                const cleaned = cleanDictation(raw);
+                const typeMatch = prefs.voiceType ? cleaned.match(/^type\s+(.+)/i) : null;
                 if (typeMatch) {
                     setRobotEmotion('thinking');
                     userInput.value = typeMatch[1];
                     userInput.focus();
                 } else {
-                    userInput.value = transcript;
+                    userInput.value = cleaned;
                 }
             };
             recognition.onerror = recognition.onend = () => {
-                isListening = false; micBtn.classList.remove('active');
-                setRobotEmotion('happy'); userInput.placeholder = 'Ask anything';
+                isListening = false;
+                micBtn.classList.remove('active');
+                setRobotEmotion('happy');
+                userInput.placeholder = 'Ask anything';
             };
             recognition.start();
         }
         micBtn.addEventListener('click', toggleVoiceMode);
 
         // Memory & Reminders
-        const MEMORY_KEY = 'robot_memory_items';
-        let robotMemory = JSON.parse(localStorage.getItem(MEMORY_KEY) || '[]');
+        function saveMemory() {
+            localStorage.setItem(KEYS.MEMORY, JSON.stringify(robotMemory.slice(0, 50)));
+            renderMemoryChips();
+            renderRemindersList();
+        }
 
         function checkAndStoreMemory(text) {
+            if (!prefs.memoryEnabled) return null;
             const match = text.match(/(?:remind me to|remember to|don't forget to|remember that)\s+(.+)/i);
             if (!match) return null;
-            robotMemory.unshift({ id: Date.now(), text: match[1].trim(), done: false });
-            localStorage.setItem(MEMORY_KEY, JSON.stringify(robotMemory.slice(0, 50)));
-            renderMemoryChips();
+            robotMemory.unshift({
+                id: Date.now(),
+                text: match[1].trim(),
+                done: false,
+                createdAt: new Date().toLocaleDateString([], { month: 'short', day: 'numeric' })
+            });
+            saveMemory();
             setRobotEmotion('excited');
             return `Got it — I'll remember: "${match[1].trim()}"`;
         }
 
         function renderMemoryChips() {
-            const box = document.querySelector('.suggestions');
-            if (!box) return;
-            box.querySelectorAll('.memory-chip').forEach(el => el.remove());
-            robotMemory.filter(m => !m.done).slice(0, 2).forEa
+            suggestionsBox.querySelectorAll('.memory-chip').forEach(el => el.remove());
+            if (!prefs.proactiveChips) return;
+            robotMemory.filter(m => !m.done).slice(0, 2).forEach(item => {
+                const btn = document.createElement('button');
+                btn.className = 'chip memory-chip';
+                btn.innerHTML = `<span>🔔</span><span>Reminder: ${escapeHtml(item.text)}</span>`;
+                btn.onclick = () => {
+                    item.done = true;
+                    saveMemory();
+           
