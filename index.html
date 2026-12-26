@@ -388,3 +388,258 @@
     </script>
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Assistant Robot</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, #172736 0%, #0b1219 75%);
+      font-family: system-ui, -apple-system, sans-serif;
+      color: #e6f7ff;
+      padding: 20px;
+    }
+
+    /* Floating Robot Container */
+    .robot-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 28px;
+    }
+
+    .robot-svg {
+      width: 220px;
+      height: 250px;
+      animation: float 3s ease-in-out infinite;
+      filter: drop-shadow(0 18px 25px rgba(0, 212, 255, 0.16));
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    /* Excited bounce override */
+    .robot-svg.excited {
+      animation: bounce 0.65s ease-in-out infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-16px) scale(1.03); }
+    }
+
+    /* Thinking gentle tilt */
+    .robot-svg.thinking {
+      animation: tilt 2.2s ease-in-out infinite;
+    }
+
+    @keyframes tilt {
+      0%, 100% { transform: rotate(-3deg) translateY(-2px); }
+      50% { transform: rotate(3deg) translateY(-6px); }
+    }
+
+    .status-label {
+      margin-top: 10px;
+      font-size: 0.95rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #6ce5ff;
+      font-weight: 600;
+    }
+
+    /* Cyan glowing facial features */
+    .glow {
+      filter: drop-shadow(0 0 6px #4de8ff);
+    }
+
+    .face-group {
+      display: none;
+    }
+
+    .face-group.active {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.92); transform-origin: 100px 92px; }
+      to { opacity: 1; transform: scale(1); transform-origin: 100px 92px; }
+    }
+
+    /* Test Buttons */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      max-width: 440px;
+    }
+
+    .controls button {
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(77, 232, 255, 0.35);
+      background: rgba(19, 36, 51, 0.85);
+      color: #d8f6ff;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .controls button:hover,
+    .controls button.active {
+      background: #4de8ff;
+      color: #08121a;
+      box-shadow: 0 0 14px rgba(77, 232, 255, 0.55);
+      border-color: #4de8ff;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="robot-stage">
+    <svg id="robot" class="robot-svg" viewBox="0 0 200 230" xmlns="http://www.w3.org/2000/svg">
+      <!-- Antenna -->
+      <line x1="100" y1="36" x2="100" y2="18" stroke="#2d3b48" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="100" cy="14" r="7.5" fill="#4de8ff" class="glow"/>
+      <circle cx="97.5" cy="11.5" r="2.5" fill="#ffffff" opacity="0.8"/>
+
+      <!-- Left & Right Ear Pods -->
+      <rect x="28" y="75" width="16" height="36" rx="8" fill="#1b2631" stroke="#4de8ff" stroke-width="2"/>
+      <rect x="156" y="75" width="16" height="36" rx="8" fill="#1b2631" stroke="#4de8ff" stroke-width="2"/>
+
+      <!-- Head Shell -->
+      <rect x="40" y="38" width="120" height="100" rx="44" fill="#f0f4f8" stroke="#cdd8e3" stroke-width="2"/>
+      <!-- Visor / Screen -->
+      <rect x="52" y="54" width="96" height="72" rx="28" fill="#0d151d"/>
+      <!-- Subtle Glass Reflection -->
+      <path d="M68,62 Q100,56 132,62" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.12" fill="none"/>
+
+      <!-- ==================== EMOTION FACES ==================== -->
+
+      <!-- 1. HAPPY -->
+      <g id="face-happy" class="face-group active glow">
+        <path d="M70,90 Q79,76 88,90" stroke="#4de8ff" stroke-width="5" stroke-linecap="round" fill="none"/>
+        <path d="M112,90 Q121,76 130,90" stroke="#4de8ff" stroke-width="5" stroke-linecap="round" fill="none"/>
+        <path d="M88,104 Q100,115 112,104" stroke="#4de8ff" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+      </g>
+
+      <!-- 2. SAD -->
+      <g id="face-sad" class="face-group glow">
+        <path d="M70,84 Q79,95 88,84" stroke="#4de8ff" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+        <path d="M112,84 Q121,95 130,84" stroke="#4de8ff" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+        <!-- Teardrops -->
+        <circle cx="72" cy="96" r="3.2" fill="#4de8ff"/>
+        <circle cx="128" cy="96" r="3.2" fill="#4de8ff"/>
+        <path d="M87,111 Q100,101 113,111" stroke="#4de8ff" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+      </g>
+
+      <!-- 3. THINKING -->
+      <g id="face-thinking" class="face-group glow">
+        <circle cx="78" cy="86" r="7" stroke="#4de8ff" stroke-width="4" fill="none"/>
+        <circle cx="78" cy="86" r="2.2" fill="#4de8ff"/>
+        <circle cx="122" cy="86" r="7" stroke="#4de8ff" stroke-width="4" fill="none"/>
+        <circle cx="122" cy="86" r="2.2" fill="#4de8ff"/>
+        <path d="M90,107 Q100,104 110,107" stroke="#4de8ff" stroke-width="4" stroke-linecap="round" fill="none"/>
+      </g>
+
+      <!-- 4. EXCITED -->
+      <g id="face-excited" class="face-group glow">
+        <path d="M68,90 Q79,72 90,90" fill="#4de8ff"/>
+        <path d="M110,90 Q121,72 132,90" fill="#4de8ff"/>
+        <path d="M84,100 Q100,120 116,100 Z" fill="#4de8ff"/>
+      </g>
+
+      <!-- 5. CONFUSED -->
+      <g id="face-confused" class="face-group glow">
+        <text x="72" y="96" fill="#4de8ff" font-size="26" font-weight="bold" font-family="sans-serif">?</text>
+        <circle cx="122" cy="86" r="6" fill="#4de8ff"/>
+        <path d="M90,109 Q100,103 110,109" stroke="#4de8ff" stroke-width="4" stroke-linecap="round" fill="none"/>
+      </g>
+
+      <!-- 6. LOVE -->
+      <g id="face-love" class="face-group glow">
+        <path d="M79,95 C79,95 66,87 66,79 C66,73 74,71 79,78 C84,71 92,73 92,79 C92,87 79,95 79,95 Z" fill="#4de8ff"/>
+        <path d="M121,95 C121,95 108,87 108,79 C108,73 116,71 121,78 C126,71 134,73 134,79 C134,87 121,95 121,95 Z" fill="#4de8ff"/>
+        <path d="M90,106 Q100,115 110,106" stroke="#4de8ff" stroke-width="4" stroke-linecap="round" fill="none"/>
+      </g>
+
+      <!-- Neck -->
+      <rect x="86" y="136" width="28" height="10" rx="5" fill="#1b2631"/>
+
+      <!-- Left & Right Arms -->
+      <path d="M56,154 Q36,162 38,184" stroke="#f0f4f8" stroke-width="14" stroke-linecap="round" fill="none"/>
+      <path d="M144,154 Q164,162 162,184" stroke="#f0f4f8" stroke-width="14" stroke-linecap="round" fill="none"/>
+
+      <!-- Body -->
+      <path d="M62,148 C62,142 138,142 138,148 L134,194 C134,206 66,206 66,194 Z" fill="#f0f4f8" stroke="#cdd8e3" stroke-width="2"/>
+      <!-- Chest Plate -->
+      <rect x="76" y="152" width="48" height="36" rx="14" fill="#1b2631"/>
+      <!-- Glowing Sparkle Emblem -->
+      <path d="M100,159 L103,167 L111,170 L103,173 L100,181 L97,173 L89,170 L97,167 Z" fill="#4de8ff" class="glow"/>
+      <!-- Bottom Hover Glow Ring -->
+      <rect x="76" y="206" width="48" height="6" rx="3" fill="#4de8ff" class="glow"/>
+      <ellipse cx="100" cy="221" rx="36" ry="5" fill="#4de8ff" opacity="0.22"/>
+    </svg>
+
+    <div id="statusLabel" class="status-label">Happy</div>
+  </div>
+
+  <!-- Control Buttons (For testing emotions) -->
+  <div class="controls">
+    <button class="active" onclick="setEmotion('happy', this)">Happy</button>
+    <button onclick="setEmotion('sad', this)">Sad</button>
+    <button onclick="setEmotion('thinking', this)">Thinking</button>
+    <button onclick="setEmotion('excited', this)">Excited</button>
+    <button onclick="setEmotion('confused', this)">Confused</button>
+    <button onclick="setEmotion('love', this)">Love</button>
+  </div>
+
+  <script>
+    function setEmotion(emotion, clickedBtn = null) {
+      // Hide all face expressions
+      document.querySelectorAll('.face-group').forEach(face => {
+        face.classList.remove('active');
+      });
+
+      // Show selected face
+      const targetFace = document.getElementById(`face-${emotion}`);
+      if (targetFace) targetFace.classList.add('active');
+
+      // Update robot animation state
+      const robot = document.getElementById('robot');
+      robot.className = 'robot-svg';
+      if (emotion === 'excited') robot.classList.add('excited');
+      if (emotion === 'thinking') robot.classList.add('thinking');
+
+      // Update label
+      document.getElementById('statusLabel').textContent = emotion;
+
+      // Update active button styling
+      if (clickedBtn) {
+        document.querySelectorAll('.controls button').forEach(btn => {
+          btn.classList.remove('active');
+        });
+        clickedBtn.classList.add('active');
+      }
+    }
+  </script>
+
+</body>
+</html>
